@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+
+{% block extra_head %}
+<style>
+.auth-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 60px);
+    padding: 2rem 0;
+}
+
+.auth-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 520px;
+}
+
+.auth-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+}
+
+.auth-hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+}
+
+.auth-hint a { color: var(--yellow); text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-title">Регистрация</div>
+        <div class="auth-hint">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войдите</a></div>
+
+        {% for err in errors %}
+            <div class="alert alert-error">{{ err }}</div>
+        {% endfor %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Логин</label>
+                <input type="text" name="login" value="{{ login or '' }}" required autofocus>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Фамилия</label>
+                    <input type="text" name="surname" value="{{ surname or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" name="name" value="{{ name or '' }}">
+                </div>
+                <div class="form-group">
+                    <label>Отчество</label>
+                    <input type="text" name="patronymic" value="{{ patronymic or '' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Номер телефона</label>
+                <input type="tel" name="phone" value="{{ phone or '' }}" placeholder="+79991234567">
+            </div>
+
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" name="password" required>
+            </div>
+
+            <div class="form-group">
+                <label>Подтверждение пароля</label>
+                <input type="password" name="confirm" required>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%" type="submit">ПОДТВЕРДИТЬ</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

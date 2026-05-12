@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Изменить бронь{% endblock %}
+
+{% block sidebar %}
+<aside>
+    <div class="sidebar-label">Брони</div>
+    <a class="sidebar-link" href="{{ url_for('bookings') }}">Мои брони</a>
+    <a class="sidebar-link" href="{{ url_for('new_booking') }}">Новая бронь</a>
+    <a class="sidebar-link" href="{{ url_for('select_computer') }}">Выбор компьютера</a>
+</aside>
+{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('bookings') }}"> Назад</a>
+<h1>Изменить бронирование</h1>
+
+<div class="card" style="max-width:560px">
+    <form method="POST">
+        <div class="form-group">
+            <label>Номер компьютера</label>
+            <select name="computer_number" required>
+                {% for i in range(1, 13) %}
+                <option value="{{ i }}" {% if booking['computer_number'] == i|string %}selected{% endif %}>ПК {{ i }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Адрес</label>
+            <input type="text" name="address" value="{{ booking['address'] }}" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="date" name="date" value="{{ booking['date'] }}" required>
+            </div>
+            <div class="form-group">
+                <label>Время начала</label>
+                <input type="time" name="time_start" value="{{ booking['time_start'] }}" required>
+            </div>
+            <div class="form-group">
+                <label>Длительность (ч.)</label>
+                <input type="number" name="duration" min="1" max="12" value="{{ booking['duration'] }}" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Комментарий</label>
+            <textarea name="comment" rows="2">{{ booking['comment'] or '' }}</textarea>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" type="submit">ПЕРЕЙТИ / СОХРАНИТЬ</button>
+            <a href="{{ url_for('bookings') }}" class="btn btn-outline">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

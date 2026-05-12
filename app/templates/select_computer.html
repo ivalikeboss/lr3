@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Компьютерный клуб{% endblock %}
+
+{% block extra_head %}
+<style>
+.club-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+    background: #111;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+}
+
+.pc-slot {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    text-decoration: none;
+    transition: all 0.15s;
+    position: relative;
+}
+
+.pc-slot.free {
+    background: #1e2e1e;
+    border-color: #2d4a2d;
+    color: var(--green);
+}
+
+.pc-slot.free:hover {
+    background: #253525;
+    border-color: var(--green);
+    transform: scale(1.05);
+}
+
+.pc-slot.booked {
+    background: #2e1e1e;
+    border-color: #4a2d2d;
+    color: var(--red);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.pc-slot.selected {
+    background: rgba(255,230,0,0.12);
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+
+.legend {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+}
+
+.legend-item { display: flex; align-items: center; gap: 0.5rem; }
+
+.legend-dot {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    border: 2px solid;
+}
+
+.confirm-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+.confirm-modal.open { display: flex; }
+
+.confirm-box {
+    background: var(--panel);
+    border: 2px solid var(--yellow);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+}
+
+.confirm-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    color: var(--yellow);
+    margin-bottom: 0.5rem;
+}
+
+.confirm-subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.confirm-btns { display: flex; gap: 1rem; justify-content: center; }
+</style>
+{% endblock %}
+
+{% block sidebar %}
+<aside>
+    <div class="sidebar-label">Навигация</div>
+    <a class="sidebar-link" href="{{ url_for('profile') }}">Личный кабинет</a>
+    <a class="sidebar-link" href="{{ url_for('bookings') }}">Мои брони</a>
+    <a class="sidebar-link" href="{{ url_for('new_booking') }}">Новая бронь</a>
+    <a class="sidebar-link active" href="{{ url_for('select_computer') }}">Карта клуба</a>
+</aside>
+{% endblock %}
+
+{% block content %}
+<h1>Компьютерный клуб</h1>
+
+<div class="legend">
+    <div class="legend-item">
+        <div class="legend-dot" style="background:#1e2e1e;border-color:var(--green)"></div>
+        <span>Свободен</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-dot" style="background:#2e1e1e;border-color:var(--red)"></div>
+        <span>Занят (сегодня)</span>
+    </div>
+</div>
+
+<div class="club-grid">
+    {% for i in range(1, 13) %}
+    {% set is_booked = i|string in booked_numbers %}
+    {% if is_booked %}
+        <div class="pc-slot booked">
+            {{ i }}
+        </div>
+    {% else %}
+        <a class="pc-slot free"
+           href="#"
+           onclick="openConfirm({{ i }}); return false;">
+            {{ i }}
+        </a>
+    {% endif %}
+    {% endfor %}
+</div>
+
+<div class="confirm-modal" id="confirmModal">
+    <div class="confirm-box">
+        <div class="confirm-title">Вы уверены в выборе?</div>
+        <div class="confirm-subtitle" id="confirmSubtitle">Компьютер #<span id="selectedNum"></span></div>
+        <div class="confirm-btns">
+            <button class="btn btn-outline" onclick="closeConfirm()">НЕТ</button>
+            <a class="btn btn-primary" id="confirmYes" href="#">ДА</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function openConfirm(num) {
+    document.getElementById('selectedNum').textContent = num;
+    document.getElementById('confirmYes').href = '/bookings/new?computer=' + num;
+    document.getElementById('confirmModal').classList.add('open');
+}
+function closeConfirm() {
+    document.getElementById('confirmModal').classList.remove('open');
+}
+</script>
+{% endblock %}

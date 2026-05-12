@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Панель администратора{% endblock %}
+
+{% block sidebar %}
+<aside>
+    <div class="sidebar-label">Администратор</div>
+    <a class="sidebar-link active" href="{{ url_for('admin') }}">Панель управления</a>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Аккаунт</div>
+    <a class="sidebar-link" href="{{ url_for('profile') }}">Личный кабинет</a>
+    <a class="sidebar-link" href="{{ url_for('bookings') }}">Мои брони</a>
+    <div class="sidebar-divider"></div>
+    <a class="sidebar-link" href="{{ url_for('logout') }}">← Выход</a>
+</aside>
+{% endblock %}
+
+{% block content %}
+<h1>Панель администратора</h1>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+    <div class="card">
+        <div class="card-title">Пользователи</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:2.5rem;color:var(--yellow)">{{ users|length }}</div>
+        <div style="color:var(--muted);font-size:0.85rem">
+            {{ users|selectattr('is_admin')|list|length }} администраторов,
+            {{ users|rejectattr('is_admin')|list|length }} пользователей
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title">Бронирования</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:2.5rem;color:var(--yellow)">{{ all_bookings|length }}</div>
+        <div style="color:var(--muted);font-size:0.85rem">Всего по всем пользователям</div>
+    </div>
+</div>
+
+<!-- Import from pickle -->
+<div class="card">
+    <div class="card-title">Импорт из ЛР1</div>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">
+        Импортировать пользователей и брони из файла <code style="color:var(--yellow)">data/club_data.pkl</code> (сохранённого в первой лабораторной работе).
+    </p>
+    <form method="POST" action="{{ url_for('import_pickle') }}">
+        <button class="btn btn-outline" type="submit">Импортировать из pickle</button>
+    </form>
+</div>
+
+<!-- Users table -->
+<div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border)">
+        <span class="card-title" style="display:inline">Управление пользователями</span>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Логин</th>
+                <th>Имя</th>
+                <th>Телефон</th>
+                <th>Роль</th>
+                <th>Брони</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td style="color:var(--muted)">{{ u['id'] }}</td>
+                <td><strong>{{ u['login'] }}</strong></td>
+                <td>{{ u['full_name'] or '—' }}</td>
+                <td>{{ u['phone'] or '—' }}</td>
+                <td>
+                    {% if u['is_admin'] %}
+                        <span class="badge badge-admin">Админ</span>
+                    {% else %}
+                        <span class="badge badge-user">Юзер</span>
+                    {% endif %}
+                </td>
+                <td>{{ all_bookings|selectattr('user_id', 'equalto', u['id'])|list|length }}</td>
+                <td>
+                    <div style="display:flex;gap:0.4rem">
+                        {% if u['id'] != session.get('user_id') %}
+                        <form method="POST" action="{{ url_for('toggle_role', user_id=u['id']) }}">
+                            <button class="btn btn-outline btn-sm" type="submit"
+                                    title="Сменить роль">
+                                {% if u['is_admin'] %}→ Юзер{% else %}→ Админ{% endif %}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_delete_user', user_id=u['id']) }}"
+                              onsubmit="return confirm('Удалить пользователя {{ u[\'login\'] }}?')">
+                            <button class="btn btn-danger btn-sm" type="submit">✕</button>
+                        </form>
+                        {% else %}
+                        <span style="color:var(--muted);font-size:0.8rem">Вы</span>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- All bookings -->
+<div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border)">
+        <span class="card-title" style="display:inline">Все бронирования</span>
+    </div>
+    {% if all_bookings %}
+    <table>
+        <thead>
+            <tr>
+                <th>Пользователь</th>
+                <th>ПК</th>
+                <th>Адрес</th>
+                <th>Дата</th>
+                <th>Время</th>
+                <th>Длит.</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in all_bookings %}
+            <tr>
+                <td>{{ b['full_name'] or b['login'] }}</td>
+                <td><strong style="color:var(--yellow)">{{ b['computer_number'] }}</strong></td>
+                <td>{{ b['address'] }}</td>
+                <td>{{ b['date'] }}</td>
+                <td>{{ b['time_start'] }}</td>
+                <td>{{ b['duration'] }} ч.</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_booking', booking_id=b['id']) }}"
+                          onsubmit="return confirm('Удалить бронирование?')">
+                        <button class="btn btn-danger btn-sm" type="submit">✕</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty" style="padding:2rem">Нет бронирований</div>
+    {% endif %}
+</div>
+{% endblock %}
