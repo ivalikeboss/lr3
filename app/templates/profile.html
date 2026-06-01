@@ -1,103 +1,127 @@
 {% extends "base.html" %}
 {% block title %}Личный кабинет{% endblock %}
 
-{% block sidebar %}
-<aside>
-    <div class="sidebar-label">Аккаунт</div>
-    <a class="sidebar-link active" href="{{ url_for('profile') }}">Личный кабинет</a>
-    <a class="sidebar-link" href="{{ url_for('edit_profile') }}">Изменить данные</a>
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-label">Брони</div>
-    <a class="sidebar-link" href="{{ url_for('bookings') }}">Мои брони</a>
-    <a class="sidebar-link" href="{{ url_for('new_booking') }}">Новая бронь</a>
-    <a class="sidebar-link" href="{{ url_for('select_computer') }}">Выбор компьютера</a>
-    {% if session.get('is_admin') %}
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-label">Администратор</div>
-    <a class="sidebar-link" href="{{ url_for('admin') }}">Панель управления</a>
-    {% endif %}
-    <div class="sidebar-divider"></div>
-    <a class="sidebar-link" href="{{ url_for('logout') }}">← Выход</a>
-</aside>
+{% block extra_head %}
+<style>
+.lk-wrap {
+    max-width: 600px;
+    padding: 1rem 0;
+    margin: 0 auto;
+}
+
+.lk-label {
+    color: var(--yellow);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+    display: block;
+}
+
+.lk-field {
+    width: 100%;
+    background: #888;
+    border: none;
+    border-radius: 8px;
+    color: #111;
+    padding: 0.65rem 1rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.lk-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.lk-row .lk-field { margin-bottom: 0; }
+
+.lk-section { margin-bottom: 1.2rem; }
+
+.lk-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.lk-bookings {
+    margin-top: 1.8rem;
+}
+
+.lk-bookings-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.1rem;
+    color: var(--yellow);
+    margin-bottom: 0.8rem;
+    letter-spacing: 1px;
+}
+
+.booking-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #2a2a2a;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.booking-pc { color: var(--yellow); font-weight: 700; min-width: 90px; }
+</style>
 {% endblock %}
 
 {% block content %}
-<h1>Личный кабинет</h1>
+<div class="lk-wrap">
+    <span class="lk-label">Логин:</span>
+    <div class="lk-field">{{ user['login'] }}</div>
 
-<div class="card">
-    <div class="card-title">Профиль</div>
-    <table>
-        <tr>
-            <td style="color:var(--muted);width:40%">Логин</td>
-            <td><strong>{{ user['login'] }}</strong></td>
-        </tr>
-        <tr>
-            <td style="color:var(--muted)">Полное имя</td>
-            <td>{{ user['full_name'] or '—' }}</td>
-        </tr>
-        <tr>
-            <td style="color:var(--muted)">Телефон</td>
-            <td>{{ user['phone'] or '—' }}</td>
-        </tr>
-        <tr>
-            <td style="color:var(--muted)">Роль</td>
-            <td>
-                {% if user['is_admin'] %}
-                    <span class="badge badge-admin">Администратор</span>
-                {% else %}
-                    <span class="badge badge-user">Пользователь</span>
-                {% endif %}
-            </td>
-        </tr>
-        {% if user['is_admin'] and user['position'] %}
-        <tr>
-            <td style="color:var(--muted)">Должность</td>
-            <td>{{ user['position'] }}</td>
-        </tr>
-        {% endif %}
-    </table>
-</div>
+    <div class="lk-row lk-section">
+        <div>
+            <span class="lk-label">Фамилия:</span>
+            <div class="lk-field">{{ user['full_name'].split()[0] if user['full_name'] and user['full_name'].split()|length > 0 else '' }}</div>
+        </div>
+        <div>
+            <span class="lk-label">Имя:</span>
+            <div class="lk-field">{{ user['full_name'].split()[1] if user['full_name'] and user['full_name'].split()|length > 1 else '' }}</div>
+        </div>
+        <div>
+            <span class="lk-label">Отчество:</span>
+            <div class="lk-field">{{ user['full_name'].split()[2] if user['full_name'] and user['full_name'].split()|length > 2 else '' }}</div>
+        </div>
+    </div>
 
-<div class="card">
-    <div class="card-title">Последние брони ({{ bookings|length }})</div>
+    <span class="lk-label">Номер телефона:</span>
+    <div class="lk-field">{{ user['phone'] or '' }}</div>
+
+    <span class="lk-label">Пароль:</span>
+    <div class="lk-field">*********</div>
+
+    <div class="lk-actions">
+        <a href="{{ url_for('select_computer') }}" class="btn btn-primary">Забронировать</a>
+        <a href="{{ url_for('edit_profile') }}" class="btn btn-outline">Изменить данные</a>
+        <a href="{{ url_for('bookings') }}" class="btn btn-outline">Мои брони</a>
+    </div>
+
     {% if bookings %}
-    <table>
-        <thead>
-            <tr>
-                <th>Компьютер</th>
-                <th>Адрес</th>
-                <th>Дата</th>
-                <th>Время</th>
-                <th>Длит.</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for b in bookings[:5] %}
-            <tr>
-                <td>ПК #{{ b['computer_number'] }}</td>
-                <td>{{ b['address'] }}</td>
-                <td>{{ b['date'] }}</td>
-                <td>{{ b['time_start'] }}</td>
-                <td>{{ b['duration'] }} ч.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% if bookings|length > 5 %}
-    <div style="margin-top:1rem">
-        <a href="{{ url_for('bookings') }}" class="btn btn-outline btn-sm">Все брони →</a>
+    <div class="lk-bookings">
+        <div class="lk-bookings-title">Ваши брони компов</div>
+        {% for b in bookings[:5] %}
+        <div class="booking-row">
+            <span class="booking-pc">Компьютер {{ b['computer_number'] }}</span>
+            <span>{{ b['address'] }}</span>
+            <span>{{ b['date'] }}</span>
+            <span>{{ b['time_start'] }}</span>
+            <span>{{ b['duration'] }} ч.</span>
+        </div>
+        {% endfor %}
+        {% if bookings|length > 5 %}
+        <a href="{{ url_for('bookings') }}" class="btn btn-outline btn-sm" style="margin-top:0.5rem">Все брони →</a>
+        {% endif %}
     </div>
     {% endif %}
-    {% else %}
-    <div class="empty">
-        <div class="empty-icon">🖥</div>
-        <p>У вас пока нет бронирований</p>
-    </div>
-    {% endif %}
-</div>
-
-<div class="actions">
-    <a href="{{ url_for('new_booking') }}" class="btn btn-primary">+ Новая бронь</a>
-    <a href="{{ url_for('edit_profile') }}" class="btn btn-outline">Изменить данные</a>
 </div>
 {% endblock %}

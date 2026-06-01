@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Cyber Sport Arena{% endblock %}
+{% block title %}Главная{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -9,42 +9,21 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    min-height: calc(100vh - 60px);
-    gap: 2rem;
-    background: radial-gradient(ellipse at 50% 60%, rgba(255,230,0,0.05) 0%, transparent 70%);
+    min-height: calc(100vh - 70px);
+    gap: 0.5rem;
 }
-
 .hero-brand {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: clamp(3rem, 8vw, 6rem);
-    font-weight: 700;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(3.5rem, 8vw, 6rem);
     color: var(--yellow);
-    letter-spacing: 8px;
-    line-height: 1;
-    animation: fadeDown 0.6s ease both;
-}
-
-.hero-sub {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: clamp(1.2rem, 3vw, 2rem);
-    color: var(--text);
     letter-spacing: 4px;
-    animation: fadeDown 0.6s 0.15s ease both;
-    opacity: 0;
+    line-height: 1.1;
 }
-
-.hero-actions {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    justify-content: center;
-    animation: fadeDown 0.6s 0.3s ease both;
-    opacity: 0;
-}
-
-@keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-16px); }
-    to   { opacity: 1; transform: translateY(0); }
+.hero-sub {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(1.5rem, 3.5vw, 2.8rem);
+    color: var(--yellow);
+    letter-spacing: 2px;
 }
 </style>
 {% endblock %}
@@ -53,14 +32,5 @@
 <div class="hero">
     <div class="hero-brand">AU.TEAM</div>
     <div class="hero-sub">Cyber Sport Arena</div>
-    <div class="hero-actions">
-        {% if session.get('user_id') %}
-            <a href="{{ url_for('bookings') }}" class="btn btn-primary">Мои брони</a>
-            <a href="{{ url_for('select_computer') }}" class="btn btn-outline">Забронировать компьютер</a>
-        {% else %}
-            <a href="{{ url_for('login') }}" class="btn btn-primary">ВХОД</a>
-            <a href="{{ url_for('register') }}" class="btn btn-outline">Регистрация</a>
-        {% endif %}
-    </div>
 </div>
 {% endblock %}

@@ -3,45 +3,12 @@
 
 {% block extra_head %}
 <style>
-.auth-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: calc(100vh - 60px);
-}
-
-.auth-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 2.5rem;
-    width: 100%;
-    max-width: 420px;
-}
-
-.auth-title {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--yellow);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 0.25rem;
-}
-
-.auth-hint {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-bottom: 2rem;
-}
-
-.auth-footer {
-    margin-top: 1.5rem;
-    font-size: 0.85rem;
-    color: var(--muted);
-    text-align: center;
-}
-
+.auth-wrap { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 64px); }
+.auth-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; width: 100%; max-width: 460px; }
+.auth-title { font-family: 'Black Han Sans', sans-serif; font-size: 1.8rem; color: var(--yellow); letter-spacing: 2px; margin-bottom: 0.3rem; }
+.auth-hint { font-size: 0.9rem; color: var(--muted); margin-bottom: 2rem; }
+.auth-hint a { color: var(--yellow); text-decoration: none; }
+.auth-footer { margin-top: 1.2rem; font-size: 0.85rem; color: var(--muted); text-align: center; }
 .auth-footer a { color: var(--yellow); text-decoration: none; }
 </style>
 {% endblock %}
@@ -49,7 +16,7 @@
 {% block content %}
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-title">Вход в аккаунт</div>
+        <div class="auth-title">ВХОД В АККАУНТ</div>
         <div class="auth-hint">Впервые на сайте? <a href="{{ url_for('register') }}">Зарегистрируйтесь</a></div>
 
         {% for err in errors %}
@@ -58,18 +25,18 @@
 
         <form method="POST">
             <div class="form-group">
-                <label>Логин</label>
+                <label>Логин:</label>
                 <input type="text" name="login" value="{{ login or '' }}" required autofocus>
             </div>
             <div class="form-group">
-                <label>Пароль</label>
+                <label>Пароль:</label>
                 <input type="password" name="password" required>
             </div>
-            <button class="btn btn-primary" style="width:100%" type="submit">ВХОД</button>
+            <button class="btn btn-primary" style="width:100%;margin-top:0.5rem" type="submit">ВХОД</button>
         </form>
 
         <div class="auth-footer">
-            Забыли пароль? Обратитесь к администратору.
+            Восстановить пароль? Обратитесь к администратору.
         </div>
     </div>
 </div>

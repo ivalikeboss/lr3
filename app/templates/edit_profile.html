@@ -1,47 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Изменить данные{% endblock %}
 
-{% block sidebar %}
-<aside>
-    <div class="sidebar-label">Аккаунт</div>
-    <a class="sidebar-link" href="{{ url_for('profile') }}">Личный кабинет</a>
-    <a class="sidebar-link active" href="{{ url_for('edit_profile') }}">Изменить данные</a>
-    <div class="sidebar-divider"></div>
-    <div class="sidebar-label">Брони</div>
-    <a class="sidebar-link" href="{{ url_for('bookings') }}">Мои брони</a>
-    <a class="sidebar-link" href="{{ url_for('new_booking') }}">Новая бронь</a>
-    <a class="sidebar-link" href="{{ url_for('select_computer') }}">Выбор компьютера</a>
-</aside>
-{% endblock %}
-
 {% block content %}
-<a class="back-link" href="{{ url_for('profile') }}"> Назад</a>
+<a class="back-link" href="{{ url_for('profile') }}">← Назад</a>
 <h1>Изменить данные</h1>
 
 {% for err in errors %}
     <div class="alert alert-error">{{ err }}</div>
 {% endfor %}
 
-<div class="card">
+<div class="card" style="max-width:560px">
     <div class="card-title">Личная информация</div>
     <form method="POST">
+        <div class="form-group">
+            <label>Логин:</label>
+            <input type="text" value="{{ user['login'] }}" disabled style="opacity:0.6">
+        </div>
+
         <div class="form-row">
             <div class="form-group">
-                <label>Фамилия</label>
+                <label>Фамилия:</label>
                 <input type="text" name="surname" value="{{ surname or '' }}">
             </div>
             <div class="form-group">
-                <label>Имя</label>
+                <label>Имя:</label>
                 <input type="text" name="name" value="{{ fname or '' }}">
             </div>
             <div class="form-group">
-                <label>Отчество</label>
+                <label>Отчество:</label>
                 <input type="text" name="patronymic" value="{{ patron or '' }}">
             </div>
         </div>
 
         <div class="form-group">
-            <label>Номер телефона</label>
+            <label>Номер телефона:</label>
             <input type="tel" name="phone" value="{{ user['phone'] or '' }}" placeholder="+79991234567">
         </div>
 
@@ -49,21 +41,21 @@
         <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem">Оставьте пустым, если не хотите менять пароль</p>
 
         <div class="form-group">
-            <label>Старый пароль</label>
-            <input type="password" name="old_password" placeholder="Введите новый пароль сюда">
+            <label>Старый пароль:</label>
+            <input type="password" name="old_password" placeholder="Введите старый пароль">
         </div>
-        <div class="form-row">
+        <div class="form-row-2">
             <div class="form-group">
-                <label>Новый пароль</label>
+                <label>Новый пароль:</label>
                 <input type="password" name="new_password">
             </div>
             <div class="form-group">
-                <label>Подтверждение</label>
+                <label>Подтверждение:</label>
                 <input type="password" name="confirm_password">
             </div>
         </div>
 
-        <div class="actions">
+        <div class="actions" style="margin-top:1rem">
             <button class="btn btn-primary" type="submit">ПОДТВЕРДИТЬ</button>
             <a href="{{ url_for('profile') }}" class="btn btn-outline">Отмена</a>
         </div>

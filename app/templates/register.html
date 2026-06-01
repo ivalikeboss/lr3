@@ -3,90 +3,110 @@
 
 {% block extra_head %}
 <style>
-.auth-wrap {
+.reg-wrap {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 60px);
-    padding: 2rem 0;
+    min-height: calc(100vh - 70px);
+    padding: 2rem;
 }
 
-.auth-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 2.5rem;
+.reg-card {
+    background: #3a3a3a;
+    border-radius: 18px;
+    padding: 2rem 2.5rem 1.8rem;
     width: 100%;
-    max-width: 520px;
+    max-width: 420px;
 }
 
-.auth-title {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 1.6rem;
-    font-weight: 700;
+.reg-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.7rem;
     color: var(--yellow);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 0.25rem;
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 1.5rem;
 }
 
-.auth-hint {
+.reg-card label {
+    color: var(--yellow);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+}
+
+.reg-card input {
+    background: #888;
+    border-radius: 8px;
+    color: #111;
+    margin-bottom: 0.9rem;
+    padding: 0.6rem 0.9rem;
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 0.95rem;
+}
+
+.reg-card input:focus { outline: 2px solid var(--yellow); }
+
+.reg-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.reg-hint {
     font-size: 0.85rem;
-    color: var(--muted);
-    margin-bottom: 2rem;
+    color: var(--yellow);
+    white-space: nowrap;
 }
 
-.auth-hint a { color: var(--yellow); text-decoration: none; }
+.reg-hint a { color: var(--yellow); text-decoration: underline; }
+
+.btn-reg {
+    background: var(--yellow);
+    color: var(--black);
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    padding: 0.55rem 1.4rem;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-reg:hover { opacity: 0.85; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="auth-wrap">
-    <div class="auth-card">
-        <div class="auth-title">Регистрация</div>
-        <div class="auth-hint">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войдите</a></div>
+<div class="reg-wrap">
+    <div class="reg-card">
+        <div class="reg-title">РЕГИСТРАЦИЯ</div>
 
         {% for err in errors %}
             <div class="alert alert-error">{{ err }}</div>
         {% endfor %}
 
         <form method="POST">
-            <div class="form-group">
-                <label>Логин</label>
-                <input type="text" name="login" value="{{ login or '' }}" required autofocus>
-            </div>
+            <label>Логин:</label>
+            <input type="text" name="login" value="{{ login or '' }}" required autofocus>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Фамилия</label>
-                    <input type="text" name="surname" value="{{ surname or '' }}">
-                </div>
-                <div class="form-group">
-                    <label>Имя</label>
-                    <input type="text" name="name" value="{{ name or '' }}">
-                </div>
-                <div class="form-group">
-                    <label>Отчество</label>
-                    <input type="text" name="patronymic" value="{{ patronymic or '' }}">
-                </div>
-            </div>
+            <label>Пароль:</label>
+            <input type="password" name="password" required>
 
-            <div class="form-group">
-                <label>Номер телефона</label>
-                <input type="tel" name="phone" value="{{ phone or '' }}" placeholder="+79991234567">
-            </div>
+            <label>Подтверждение:</label>
+            <input type="password" name="confirm" required>
 
-            <div class="form-group">
-                <label>Пароль</label>
-                <input type="password" name="password" required>
+            <div class="reg-footer">
+                <span class="reg-hint">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></span>
+                <button class="btn-reg" type="submit">ПОДТВЕРДИТЬ</button>
             </div>
-
-            <div class="form-group">
-                <label>Подтверждение пароля</label>
-                <input type="password" name="confirm" required>
-            </div>
-
-            <button class="btn btn-primary" style="width:100%" type="submit">ПОДТВЕРДИТЬ</button>
         </form>
     </div>
 </div>

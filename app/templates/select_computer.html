@@ -3,161 +3,100 @@
 
 {% block extra_head %}
 <style>
-.club-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 1rem;
-    padding: 1.5rem;
-    background: #111;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+.club-wrap {
+    background: #2a2a2a;
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 700px;
     margin-bottom: 1.5rem;
 }
-
+.club-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.4rem;
+    color: var(--yellow);
+    text-align: center;
+    margin-bottom: 1.5rem;
+    letter-spacing: 2px;
+}
+.club-grid {
+    background: var(--black);
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.75rem;
+}
 .pc-slot {
     aspect-ratio: 1;
     border-radius: 8px;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 1.4rem;
-    font-weight: 700;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.3rem;
     cursor: pointer;
     border: 2px solid transparent;
     text-decoration: none;
     transition: all 0.15s;
-    position: relative;
+    background: #2e2e2e;
 }
+.pc-slot.free { color: var(--green); border-color: #1a3d1a; background: #1a2e1a; }
+.pc-slot.free:hover { border-color: var(--green); transform: scale(1.06); }
+.pc-slot.booked { color: var(--red); border-color: #3d1a1a; background: #2e1a1a; cursor: not-allowed; opacity: 0.65; }
 
-.pc-slot.free {
-    background: #1e2e1e;
-    border-color: #2d4a2d;
-    color: var(--green);
+/* Confirm modal */
+.modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); align-items: center;
+    justify-content: center; z-index: 200;
 }
-
-.pc-slot.free:hover {
-    background: #253525;
-    border-color: var(--green);
-    transform: scale(1.05);
+.modal-bg.open { display: flex; }
+.modal-box {
+    background: var(--panel); border: 2px solid var(--yellow);
+    border-radius: 14px; padding: 2rem 2.5rem;
+    max-width: 360px; width: 90%; text-align: center;
 }
-
-.pc-slot.booked {
-    background: #2e1e1e;
-    border-color: #4a2d2d;
-    color: var(--red);
-    cursor: not-allowed;
-    opacity: 0.7;
+.modal-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.4rem; color: var(--yellow);
+    margin-bottom: 0.5rem; letter-spacing: 1px;
 }
-
-.pc-slot.selected {
-    background: rgba(255,230,0,0.12);
-    border-color: var(--yellow);
-    color: var(--yellow);
-}
-
-.legend {
-    display: flex;
-    gap: 1.5rem;
-    align-items: center;
-    margin-bottom: 1rem;
-    font-size: 0.85rem;
-}
-
-.legend-item { display: flex; align-items: center; gap: 0.5rem; }
-
-.legend-dot {
-    width: 14px; height: 14px;
-    border-radius: 3px;
-    border: 2px solid;
-}
-
-.confirm-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
-}
-
-.confirm-modal.open { display: flex; }
-
-.confirm-box {
-    background: var(--panel);
-    border: 2px solid var(--yellow);
-    border-radius: 12px;
-    padding: 2rem;
-    max-width: 380px;
-    width: 90%;
-    text-align: center;
-}
-
-.confirm-title {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 1.3rem;
-    color: var(--yellow);
-    margin-bottom: 0.5rem;
-}
-
-.confirm-subtitle {
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-bottom: 1.5rem;
-}
-
-.confirm-btns { display: flex; gap: 1rem; justify-content: center; }
+.modal-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.modal-btns { display: flex; gap: 1rem; justify-content: center; }
 </style>
 {% endblock %}
 
-{% block sidebar %}
-<aside>
-    <div class="sidebar-label">Навигация</div>
-    <a class="sidebar-link" href="{{ url_for('profile') }}">Личный кабинет</a>
-    <a class="sidebar-link" href="{{ url_for('bookings') }}">Мои брони</a>
-    <a class="sidebar-link" href="{{ url_for('new_booking') }}">Новая бронь</a>
-    <a class="sidebar-link active" href="{{ url_for('select_computer') }}">Карта клуба</a>
-</aside>
-{% endblock %}
-
 {% block content %}
-<h1>Компьютерный клуб</h1>
-
-<div class="legend">
-    <div class="legend-item">
-        <div class="legend-dot" style="background:#1e2e1e;border-color:var(--green)"></div>
-        <span>Свободен</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-dot" style="background:#2e1e1e;border-color:var(--red)"></div>
-        <span>Занят (сегодня)</span>
+<div class="club-wrap">
+    <div class="club-title">Компьютерный клуб</div>
+    <div class="club-grid">
+        {% for i in range(1, 13) %}
+        {% set is_booked = i|string in booked_numbers %}
+        {% if is_booked %}
+            <div class="pc-slot booked">{{ i }}</div>
+        {% else %}
+            <a class="pc-slot free" href="#" onclick="openConfirm({{ i }}); return false;">{{ i }}</a>
+        {% endif %}
+        {% endfor %}
     </div>
 </div>
 
-<div class="club-grid">
-    {% for i in range(1, 13) %}
-    {% set is_booked = i|string in booked_numbers %}
-    {% if is_booked %}
-        <div class="pc-slot booked">
-            {{ i }}
-        </div>
-    {% else %}
-        <a class="pc-slot free"
-           href="#"
-           onclick="openConfirm({{ i }}); return false;">
-            {{ i }}
-        </a>
-    {% endif %}
-    {% endfor %}
+<div style="display:flex;gap:1.5rem;font-size:0.85rem;color:var(--muted)">
+    <span style="display:flex;align-items:center;gap:0.4rem">
+        <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#1a2e1a;border:2px solid var(--green)"></span>
+        Свободен
+    </span>
+    <span style="display:flex;align-items:center;gap:0.4rem">
+        <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#2e1a1a;border:2px solid var(--red)"></span>
+        Занят сегодня
+    </span>
 </div>
 
-<div class="confirm-modal" id="confirmModal">
-    <div class="confirm-box">
-        <div class="confirm-title">Вы уверены в выборе?</div>
-        <div class="confirm-subtitle" id="confirmSubtitle">Компьютер #<span id="selectedNum"></span></div>
-        <div class="confirm-btns">
+<div class="modal-bg" id="confirmModal">
+    <div class="modal-box">
+        <div class="modal-title">Вы уверены в выборе?</div>
+        <div class="modal-sub">Компьютер #<span id="selectedNum"></span></div>
+        <div class="modal-btns">
             <button class="btn btn-outline" onclick="closeConfirm()">НЕТ</button>
             <a class="btn btn-primary" id="confirmYes" href="#">ДА</a>
         </div>
